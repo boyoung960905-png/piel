@@ -1,3 +1,4 @@
+
 {
   "name": "piel-manager",
   "version": "1.0.0",
@@ -10,7 +11,8 @@
   "dependencies": {
     "next": "14.2.15",
     "react": "18.3.1",
-    "react-dom": "18.3.1"
+    "react-dom": "18.3.1",
+    "@supabase/supabase-js": "^2"
   },
   "devDependencies": {
     "@types/node": "22.9.0",
