@@ -237,7 +237,7 @@ export default function Home() {
       for (const file of Array.from(files)) {
         if (!file.type.startsWith("image/")) continue;
 
-        const safeName = file.name.replace(/[^a-zA-Z0-9가-힣._-]/g, "_");
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
         const path = `${user.id}/${product.code || product.id}/${kind}/${Date.now()}-${safeName}`;
 
         const { error } = await supabase.storage
