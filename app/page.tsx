@@ -180,7 +180,7 @@ export default function Home() {
     if (
       (field === "purchase_price" || field === "sale_price") &&
       dbValue !== null &&
-      (!Number.isInteger(dbValue) || dbValue < 0)
+      (!Number.isInteger(Number(dbValue)) || Number(dbValue) < 0)
     ) {
       setNotice("가격은 0 이상의 숫자로 입력해 주세요.");
       return;
