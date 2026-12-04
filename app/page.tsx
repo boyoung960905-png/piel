@@ -286,7 +286,6 @@ async function syncCafe24Links() {
         return {
           user_id: currentUser.id,
           product_code: code,
-          product_code: code,
           product_name: product.product_name,
           source_url: `https://piel001.cafe24.com/product/detail.html?product_no=${product.product_no}`,
           sale_price:
