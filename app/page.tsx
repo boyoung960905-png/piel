@@ -1495,49 +1495,37 @@ async function syncCafe24Links() {
                   </p>
                 )}
 
-                <div className="product-save">
-                  <span className="hint">
-                    관리코드: {p.code}
-                  </span>
+<div className="product-save">
+  <span className="hint">
+    관리코드: {p.code}
+  </span>
 
-                  
-<div className="save-actions">
-  {/[?&]product_no=\d+/.test(p.url) && (
+  <div className="save-actions">
+    {/[?&]product_no=\d+/.test(p.url) && (
+      <button
+        className="secondary"
+        onClick={() => collectCafe24Images(p.id)}
+        disabled={collectingImages !== null}
+      >
+        {collectingImages === p.id
+          ? "이미지 수집 중..."
+          : "카페24 이미지 자동 수집"}
+      </button>
+    )}
+
     <button
       className="secondary"
-      onClick={() => collectCafe24Images(p.id)}
-      disabled={collectingImages !== null}
+      onClick={() => deleteAllImages(p.id)}
+      disabled={deleting === `${p.id}-all`}
     >
-      {collectingImages === p.id
-        ? "이미지 수집 중..."
-        : "카페24 이미지 자동 수집"}
+      이미지 전체 삭제
     </button>
-  )}
 
-  <button
-    className="secondary"
-    onClick={() => deleteAllImages(p.id)}
-    disabled={deleting === `${p.id}-all`}
-  >
-    이미지 전체 삭제
-  </button>
-
-  <button onClick={() => saveProduct(p.id)}>
-    상품 정보 저장
-  </button>
+    <button onClick={() => saveProduct(p.id)}>
+      상품 정보 저장
+    </button>
+  </div>
 </div>
-
-                      disabled={deleting === `${p.id}-all`}
-                    >
-                      이미지 전체 삭제
-                    </button>
-
-                    <button onClick={() => saveProduct(p.id)}>
-                      상품 정보 저장
-                    </button>
-                  </div>
-                </div>
-              </article>
             ))}
           </div>
         )}
