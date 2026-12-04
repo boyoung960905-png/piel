@@ -280,8 +280,12 @@ async function syncCafe24Links() {
 
         const salePrice = Number(product.price);
         const consumerPrice = Number(product.retail_price);
-
+        const currentUser = user;
+        if (!currentUser) throw new Error("로그인 정보가 없어요.");
+        
         return {
+          user_id: currentUser.id,
+          product_code: code,
           product_code: code,
           product_name: product.product_name,
           source_url: `https://piel001.cafe24.com/product/detail.html?product_no=${product.product_no}`,
