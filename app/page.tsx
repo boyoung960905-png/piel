@@ -314,12 +314,17 @@ async function syncCafe24Links() {
     setNotice(
       `${newLinks.length}개 신규 코드 연결, ${productsToInsert.length}개 상품 마스터 등록 완료`
     );
-  } catch (error) {
-    setNotice(
+    } catch (error) {
+    console.error("카페24 관리코드 연결 오류:", error);
+
+    const message =
       error instanceof Error
         ? error.message
-        : "관리코드 연결에 실패했어요."
-    );
+        : typeof error === "object" && error !== null && "message" in error
+          ? String(error.message)
+          : JSON.stringify(error);
+
+    setNotice(`관리코드 연결 실패: ${message}`);
   } finally {
     setCafe24Syncing(false);
   }
