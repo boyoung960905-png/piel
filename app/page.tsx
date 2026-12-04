@@ -32,6 +32,17 @@ type DbProduct = {
   status: string;
 };
 
+type Cafe24Product = {
+  product_no: number;
+  product_name: string;
+  price: string;
+  retail_price: string;
+  list_image: string;
+  detail_image: string;
+  display: string;
+  selling: string;
+};
+
 const money = (value: string | number) => Number(String(value).replace(/,/g, "")) || 0;
 const formatMoney = (value: string | number) => money(value).toLocaleString("ko-KR");
 
@@ -80,6 +91,8 @@ export default function Home() {
   const [password, setPassword] = useState("");
   const [urls, setUrls] = useState("");
   const [products, setProducts] = useState<Product[]>([]);
+  const [cafe24Products, setCafe24Products] = useState<Cafe24Product[]>([]);
+  const [cafe24Loading, setCafe24Loading] = useState(false);
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState<string | null>(null);
