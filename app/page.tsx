@@ -197,62 +197,133 @@ export default function Home() {
     setCafe24Links(data || []);
   }
 
-  // 카페24 상품에 PIEL 관리코드 연결
-  async function syncCafe24Links() {
-    if (cafe24Products.length === 0) {
-      setNotice("연결할 카페24 상품이 없어요.");
-      return;
-    }
-
-    setCafe24Syncing(true);
-
-    try {
-      const { data: existing, error: readError } = await supabase
-        .from("cafe24_product_links")
-        .select("product_no");
-
-      if (readError) throw readError;
-
-      const existingNumbers = new Set(
-        (existing || []).map((item) => Number(item.product_no))
-      );
-
-      const newLinks = cafe24Products
-        .filter(
-          (product) => !existingNumbers.has(Number(product.product_no))
-        )
-        .map((product) => ({
-          product_no: product.product_no,
-          product_code: makeCode(),
-          product_name: product.product_name,
-          product_url: null,
-        }));
-
-      if (newLinks.length > 0) {
-        const { error: insertError } = await supabase
-          .from("cafe24_product_links")
-          .insert(newLinks);
-
-        if (insertError) throw insertError;
-      }
-
-      await loadCafe24Links();
-
-      setNotice(
-        newLinks.length > 0
-          ? `${newLinks.length}개 상품에 PIEL 관리코드를 연결했어요.`
-          : "모든 상품에 이미 관리코드가 연결되어 있어요."
-      );
-    } catch (error) {
-      setNotice(
-        error instanceof Error
-          ? error.message
-          : "관리코드 연결에 실패했어요."
-      );
-    } finally {
-      setCafe24Syncing(false);
-    }
+  // 카페24 상품에 PIEL 관리코드 연결 및 상품 마스터 등록
+async function syncCafe24Links() {
+  if (cafe24Products.length === 0) {
+    setNotice("연결할 카페24 상품이 없어요.");
+    return;
   }
+
+  setCafe24Syncing(true);
+
+  try {
+    // 1. 기존 카페24 연결 정보 확인
+    const { data: existing, error: readError } = await supabase
+      .from("cafe24_product_links")
+      .select("product_no");
+
+    if (readError) throw readError;
+
+    const existingNumbers = new Set(
+      (existing || []).map((item) => Number(item.product_no))
+    );
+
+    // 2. 아직 코드가 없는 카페24 상품에만 새 코드 발급
+    const newLinks = cafe24Products
+      .filter(
+        (product) => !existingNumbers.has(Number(product.product_no))
+      )
+      .map((product) => ({
+        product_no: product.product_no,
+        product_code: makeCode(),
+        product_name: product.product_name,
+        product_url: `https://piel001.cafe24.com/product/detail.html?product_no=${product.product_no}`,
+      }));
+
+    if (newLinks.length > 0) {
+      const { error: insertError } = await supabase
+        .from("cafe24_product_links")
+        .insert(newLinks);
+
+      if (insertError) throw insertError;
+    }
+
+    // 3. 카페24에 연결된 전체 관리코드 다시 조회
+    const { data: allLinks, error: linksError } = await supabase
+      .from("cafe24_product_links")
+      .select("product_no, product_code");
+
+    if (linksError) throw linksError;
+
+    const codeByProductNo = new Map(
+      (allLinks || []).map((item) => [
+        Number(item.product_no),
+        item.product_code,
+      ])
+    );
+
+    // 4. 상품 마스터에 이미 등록된 관리코드 확인
+    const codes = (allLinks || [])
+      .map((item) => item.product_code)
+      .filter(Boolean);
+
+    const { data: masterProducts, error: masterReadError } =
+      await supabase
+        .from("products")
+        .select("product_code")
+        .in("product_code", codes);
+
+    if (masterReadError) throw masterReadError;
+
+    const existingCodes = new Set(
+      (masterProducts || []).map((item) => item.product_code)
+    );
+
+    // 5. 상품 마스터에 없는 카페24 상품만 등록
+    const productsToInsert = cafe24Products
+      .filter((product) => {
+        const code = codeByProductNo.get(Number(product.product_no));
+        return code && !existingCodes.has(code);
+      })
+      .map((product) => {
+        const code = codeByProductNo.get(Number(product.product_no));
+
+        const salePrice = Number(product.price);
+        const consumerPrice = Number(product.retail_price);
+
+        return {
+          product_code: code,
+          product_name: product.product_name,
+          source_url: `https://piel001.cafe24.com/product/detail.html?product_no=${product.product_no}`,
+          sale_price:
+            Number.isFinite(salePrice) && salePrice > 0
+              ? salePrice
+              : null,
+          consumer_price:
+            Number.isFinite(consumerPrice) && consumerPrice > 0
+              ? consumerPrice
+              : null,
+          main_image_url: product.list_image || null,
+          category: "가방/키링",
+          status: "collected",
+        };
+      });
+
+    if (productsToInsert.length > 0) {
+      const { error: productsInsertError } = await supabase
+        .from("products")
+        .insert(productsToInsert);
+
+      if (productsInsertError) throw productsInsertError;
+    }
+
+    // 6. 화면 갱신
+    await loadCafe24Links();
+    await loadProducts();
+
+    setNotice(
+      `${newLinks.length}개 신규 코드 연결, ${productsToInsert.length}개 상품 마스터 등록 완료`
+    );
+  } catch (error) {
+    setNotice(
+      error instanceof Error
+        ? error.message
+        : "관리코드 연결에 실패했어요."
+    );
+  } finally {
+    setCafe24Syncing(false);
+  }
+}
 
   // 기존 PIEL 상품 목록 불러오기
   async function loadProducts() {
