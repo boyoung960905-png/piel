@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const REDIRECT_URI =
-  "https://piel-hwfv4iaqy-piel2.vercel.app/api/cafe24/callback";
+  "https://piel-ten.vercel.app/api/cafe24/callback";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
