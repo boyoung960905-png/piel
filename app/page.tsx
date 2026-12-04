@@ -112,10 +112,15 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (user) loadProducts();
-    else setProducts([]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user]);
+  if (user) {
+    loadProducts();
+    loadCafe24Products();
+  } else {
+    setProducts([]);
+    setCafe24Products([]);
+  }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+}, [user]);
 
   async function loadCafe24Products() {
   setCafe24Loading(true);
