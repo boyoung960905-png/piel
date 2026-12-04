@@ -410,7 +410,51 @@ export default function Home() {
       </section>
 
       <section className="panel">
-        <div className="section-head"><div><p className="eyebrow">02 / REVIEW</p><h2>상품 검수 목록</h2></div><span className="count">{products.length} ITEMS</span></div>
+  <div className="section-head">
+    <div>
+      <p className="eyebrow">02 / CAFE24</p>
+      <h2>카페24 등록 상품</h2>
+    </div>
+    <span className="count">
+      {cafe24Loading ? "LOADING..." : `${cafe24Products.length} ITEMS`}
+    </span>
+  </div>
+
+  {cafe24Loading ? (
+    <div className="empty">카페24 상품을 불러오는 중...</div>
+  ) : cafe24Products.length === 0 ? (
+    <div className="empty">카페24 등록 상품이 없어요.</div>
+  ) : (
+    <div className="product-list">
+      {cafe24Products.map((p) => (
+        <article className="product-card" key={p.product_no}>
+          <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
+            {p.list_image && (
+              <img
+                src={p.list_image}
+                alt={p.product_name}
+                style={{
+                  width: "100px",
+                  height: "100px",
+                  objectFit: "contain",
+                }}
+              />
+            )}
+            <div>
+              <strong>{p.product_name}</strong>
+              <p>상품번호: {p.product_no}</p>
+              <p>판매가: {formatMoney(p.price)}원</p>
+              <p>소비자가: {formatMoney(p.retail_price)}원</p>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  )}
+</section>
+      
+      <section className="panel">
+        <div className="section-head"><div><p className="eyebrow">03 / REVIEW</p><h2>상품 검수 목록</h2></div><span className="count">{products.length} ITEMS</span></div>
         {loading && products.length === 0 ? <div className="empty">상품을 불러오는 중...</div> : products.length === 0 ? <div className="empty"><div className="empty-icon">＋</div><strong>아직 등록된 상품이 없어요.</strong><p>위에 상품 URL을 입력하면 이곳에 저장돼요.</p></div> : (
           <div className="product-list">
             {products.map((p) => (
