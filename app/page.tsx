@@ -124,9 +124,11 @@ export default function Home() {
   if (user) {
     loadProducts();
     loadCafe24Products();
+    loadCafe24Links();
   } else {
     setProducts([]);
     setCafe24Products([]);
+    setCafe24Links([]);
   }
   // eslint-disable-next-line react-hooks/exhaustive-deps
 }, [user]);
