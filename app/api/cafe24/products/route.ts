@@ -110,7 +110,7 @@ export async function GET() {
       await refreshAccessToken();
     }
 
-    async function fetchProducts() {
+    const fetchProducts = async () => {
       return fetch(
         `https://${mallId}.cafe24api.com/api/v2/admin/products?limit=100&offset=0`,
         {
@@ -123,7 +123,7 @@ export async function GET() {
           cache: "no-store",
         }
       );
-    }
+    };
 
     let productResponse = await fetchProducts();
 
