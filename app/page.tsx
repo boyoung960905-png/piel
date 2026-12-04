@@ -116,6 +116,7 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [collectingImages, setCollectingImages] = useState<string | null>(null);
 
   const urlList = useMemo(
     () =>
@@ -562,6 +563,98 @@ async function syncCafe24Links() {
     );
   }
 
+
+  // 카페24 이미지 자동 수집 및 Supabase 저장
+  async function collectCafe24Images(productId: string) {
+    const product = products.find((p) => p.id === productId);
+    if (!product) return;
+
+    const match = product.url.match(/[?&]product_no=(\d+)/);
+
+    if (!match) {
+      setNotice("이 상품은 카페24 상품번호를 찾을 수 없어요.");
+      return;
+    }
+
+    const productNo = match[1];
+
+    setCollectingImages(productId);
+    setNotice("카페24 상품 이미지를 수집하고 있어요...");
+
+    try {
+      const response = await fetch(
+        `/api/cafe24/product-images?product_no=${productNo}`,
+        { cache: "no-store" }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.error || "카페24 이미지 조회에 실패했어요."
+        );
+      }
+
+      // 기존 이미지 유지 + 새 이미지 추가 + 중복 제거
+      const nextProducts = Array.from(
+        new Set([
+          ...product.productImages,
+          ...(result.product_image_urls || []),
+        ])
+      );
+
+      const nextDetails = Array.from(
+        new Set([
+          ...product.detailImages,
+          ...(result.detail_image_urls || []),
+        ])
+      );
+
+      // Supabase에 이미지 주소 저장
+      const { error } = await supabase
+        .from("products")
+        .update({
+          product_image_urls: nextProducts,
+          detail_image_urls: nextDetails,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", productId);
+
+      if (error) throw error;
+
+      // 화면 갱신
+      setProducts((current) =>
+        current.map((p) =>
+          p.id === productId
+            ? {
+                ...p,
+                productImages: nextProducts,
+                detailImages: nextDetails,
+              }
+            : p
+        )
+      );
+
+      setNotice(
+        `${product.name} 이미지 수집 완료! · 상품 이미지 ${
+          result.product_image_count
+        }장 · 상세 이미지 ${
+          result.detail_image_count
+        }장 발견`
+      );
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "이미지 수집에 실패했어요.";
+
+      setNotice(`이미지 자동 수집 실패: ${message}`);
+    } finally {
+      setCollectingImages(null);
+    }
+  }
+
+  
   // 이미지 업로드
   async function uploadImages(
     productId: string,
@@ -1407,10 +1500,33 @@ async function syncCafe24Links() {
                     관리코드: {p.code}
                   </span>
 
-                  <div className="save-actions">
-                    <button
-                      className="secondary"
-                      onClick={() => deleteAllImages(p.id)}
+                  
+<div className="save-actions">
+  {/[?&]product_no=\d+/.test(p.url) && (
+    <button
+      className="secondary"
+      onClick={() => collectCafe24Images(p.id)}
+      disabled={collectingImages !== null}
+    >
+      {collectingImages === p.id
+        ? "이미지 수집 중..."
+        : "카페24 이미지 자동 수집"}
+    </button>
+  )}
+
+  <button
+    className="secondary"
+    onClick={() => deleteAllImages(p.id)}
+    disabled={deleting === `${p.id}-all`}
+  >
+    이미지 전체 삭제
+  </button>
+
+  <button onClick={() => saveProduct(p.id)}>
+    상품 정보 저장
+  </button>
+</div>
+
                       disabled={deleting === `${p.id}-all`}
                     >
                       이미지 전체 삭제
