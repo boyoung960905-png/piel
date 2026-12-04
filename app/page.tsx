@@ -153,6 +153,20 @@ export default function Home() {
     setCafe24Loading(false);
   }
 }
+
+  async function loadCafe24Links() {
+  const { data, error } = await supabase
+    .from("cafe24_product_links")
+    .select("*")
+    .order("product_no", { ascending: false });
+
+  if (error) {
+    setNotice("PIEL 관리코드 목록을 불러오지 못했어요: " + error.message);
+    return;
+  }
+
+  setCafe24Links(data || []);
+}
   
   async function loadProducts() {
     setLoading(true);
