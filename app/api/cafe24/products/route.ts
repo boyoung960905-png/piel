@@ -50,7 +50,7 @@ export async function GET() {
       `${clientId}:${clientSecret}`
     ).toString("base64");
 
-    async function refreshAccessToken() {
+    const refreshAccessToken = async () => {
       const body = new URLSearchParams({
         grant_type: "refresh_token",
         refresh_token: refreshToken,
@@ -100,7 +100,7 @@ export async function GET() {
 
       accessToken = tokens.access_token;
       refreshToken = tokens.refresh_token;
-    }
+    };
 
     const expiresAt = saved.expires_at
       ? new Date(saved.expires_at).getTime()
