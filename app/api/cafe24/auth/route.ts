@@ -17,7 +17,7 @@ export async function GET() {
   }
 
   const redirectUri =
-    "https://piel-hwfv4iaqy-piel2.vercel.app/api/cafe24/callback";
+    "https://piel-ten.vercel.app/api/cafe24/callback";
 
   const state = randomBytes(32).toString("hex");
 
