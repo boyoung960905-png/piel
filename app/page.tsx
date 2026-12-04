@@ -1526,6 +1526,7 @@ async function syncCafe24Links() {
     </button>
   </div>
 </div>
+                </article>
             ))}
           </div>
         )}
