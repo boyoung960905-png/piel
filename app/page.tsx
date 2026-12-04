@@ -117,6 +117,29 @@ export default function Home() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
+  async function loadCafe24Products() {
+  setCafe24Loading(true);
+
+  try {
+    const response = await fetch("/api/cafe24/products", {
+      cache: "no-store",
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      setNotice("카페24 상품을 불러오지 못했어요.");
+      return;
+    }
+
+    setCafe24Products(result.products || []);
+  } catch {
+    setNotice("카페24 상품 연결에 실패했어요.");
+  } finally {
+    setCafe24Loading(false);
+  }
+}
+  
   async function loadProducts() {
     setLoading(true);
     const { data, error } = await supabase.from("products").select("*").order("created_at", { ascending: false });
